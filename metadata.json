@@ -1,0 +1,6 @@
+{
+  "name": "Persona Organizer",
+  "description": "Create, organize, and manage detailed personas, traits, goals, and collections across projects with cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

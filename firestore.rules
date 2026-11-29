@@ -1,0 +1,509 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function optStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function hasValidTimestamps(data) {
+      return data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAccentKey(key) {
+      return key in ['gold', 'emerald', 'sapphire', 'amethyst', 'rose', 'amber'];
+    }
+
+    // 1. Profile (Personal Contact Card & Settings)
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isStr(data.nome, 60) &&
+             isStr(data.cognome, 60) &&
+             optStr(data, 'telefono', 40) &&
+             optStr(data, 'telefono2', 40) &&
+             optStr(data, 'email', 120) &&
+             optStr(data, 'email2', 120) &&
+             optStr(data, 'indirizzo', 200) &&
+             optStr(data, 'citta', 80) &&
+             optStr(data, 'regione', 60) &&
+             optStr(data, 'cap', 20) &&
+             optStr(data, 'cartaIdentita', 40) &&
+             optStr(data, 'codiceFiscale', 24) &&
+             data.showCiOnCard is bool &&
+             data.showCfOnCard is bool &&
+             optStr(data, 'sitoWeb', 240) &&
+             optStr(data, 'sitoDescrizione', 240) &&
+             optStr(data, 'photoUri', 500) &&
+             (!('socialLinks' in data) || (data.socialLinks is list && data.socialLinks.size() <= 10)) &&
+             (!('rapidLinks' in data) || (data.rapidLinks is list && data.rapidLinks.size() <= 12)) &&
+             data.silos is list && data.silos.size() <= 20 && (data.silos.size() == 0 || data.silos[0] is string) &&
+             optStr(data, 'volantiniHomeUrl', 300) &&
+             optStr(data, 'proverbiUrl', 300) &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/profile/{docId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(docId);
+
+      allow create: if isOwner(userId) && isValidId(docId) &&
+                       incoming().keys().hasAll(['userId', 'nome', 'cognome', 'showCiOnCard', 'showCfOnCard', 'silos', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'nome', 'cognome', 'telefono', 'telefono2', 'email', 'email2',
+                         'indirizzo', 'citta', 'regione', 'cap', 'cartaIdentita', 'codiceFiscale',
+                         'showCiOnCard', 'showCfOnCard', 'sitoWeb', 'sitoDescrizione', 'photoUri',
+                         'socialLinks', 'rapidLinks', 'silos', 'volantiniHomeUrl', 'proverbiUrl',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(docId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'nome', 'cognome', 'telefono', 'telefono2', 'email', 'email2',
+                         'indirizzo', 'citta', 'regione', 'cap', 'cartaIdentita', 'codiceFiscale',
+                         'showCiOnCard', 'showCfOnCard', 'sitoWeb', 'sitoDescrizione', 'photoUri',
+                         'socialLinks', 'rapidLinks', 'silos', 'volantiniHomeUrl', 'proverbiUrl',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+
+    // 2. Contacts (Rubrica + In Transito)
+    function isValidContact(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 80 &&
+             optStr(data, 'cognome', 80) &&
+             data.tipo in ['person', 'company', 'utility', 'entity'] &&
+             optStr(data, 'telefono', 40) &&
+             optStr(data, 'telefono2', 40) &&
+             optStr(data, 'email', 120) &&
+             optStr(data, 'indirizzo', 200) &&
+             optStr(data, 'silos', 60) &&
+             data.inTransito is bool &&
+             data.daCompletare is bool &&
+             optStr(data, 'dataNascita', 20) &&
+             (!('sesso' in data) || data.sesso in ['', 'M', 'F']) &&
+             optStr(data, 'luogoNascita', 80) &&
+             optStr(data, 'codiceFiscale', 24) &&
+             optStr(data, 'note', 1000) &&
+             optStr(data, 'altriCampi', 500) &&
+             data.favorite is bool &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/contacts/{contactId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(contactId);
+
+      allow create: if isOwner(userId) && isValidId(contactId) &&
+                       incoming().keys().hasAll(['userId', 'nome', 'tipo', 'inTransito', 'daCompletare', 'favorite', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'nome', 'cognome', 'tipo', 'telefono', 'telefono2', 'email',
+                         'indirizzo', 'silos', 'inTransito', 'daCompletare', 'dataNascita',
+                         'sesso', 'luogoNascita', 'codiceFiscale', 'note', 'altriCampi', 'favorite',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidContact(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(contactId) &&
+                       isValidContact(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'nome', 'cognome', 'tipo', 'telefono', 'telefono2', 'email',
+                         'indirizzo', 'silos', 'inTransito', 'daCompletare', 'dataNascita',
+                         'sesso', 'luogoNascita', 'codiceFiscale', 'note', 'altriCampi', 'favorite',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(contactId);
+    }
+
+    // 3. Cassetto Containers
+    function isValidContainer(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 60 &&
+             optStr(data, 'descrizione', 200) &&
+             data.accentKey is string && isValidAccentKey(data.accentKey) &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/containers/{containerId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(containerId);
+
+      allow create: if isOwner(userId) && isValidId(containerId) &&
+                       incoming().keys().hasAll(['userId', 'nome', 'accentKey', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'nome', 'descrizione', 'accentKey', 'createdAt', 'updatedAt']) &&
+                       isValidContainer(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(containerId) &&
+                       isValidContainer(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['nome', 'descrizione', 'accentKey', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(containerId);
+    }
+
+    // 4. Cassetto Documents
+    function isValidDocument(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.titolo is string && data.titolo.size() >= 1 && data.titolo.size() <= 120 &&
+             optStr(data, 'descrizione', 600) &&
+             optStr(data, 'codicePertinenza', 60) &&
+             optStr(data, 'contenitoreId', 128) &&
+             optStr(data, 'contenitoreNome', 60) &&
+             optStr(data, 'fileName', 160) &&
+             optStr(data, 'mimeType', 100) &&
+             optStr(data, 'localUri', 500) &&
+             optStr(data, 'scadenza', 20) &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/documents/{docId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(docId);
+
+      allow create: if isOwner(userId) && isValidId(docId) &&
+                       incoming().keys().hasAll(['userId', 'titolo', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'titolo', 'descrizione', 'codicePertinenza', 'contenitoreId',
+                         'contenitoreNome', 'fileName', 'mimeType', 'localUri', 'scadenza',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDocument(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(docId) &&
+                       isValidDocument(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'titolo', 'descrizione', 'codicePertinenza', 'contenitoreId',
+                         'contenitoreNome', 'fileName', 'mimeType', 'localUri', 'scadenza',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+
+    // 5. Budget Transactions (Entrate & Uscite/Bollette)
+    function isValidTransaction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.entryKind in ['entrata', 'uscita'] &&
+             data.titolo is string && data.titolo.size() >= 1 && data.titolo.size() <= 100 &&
+             optStr(data, 'categoria', 60) &&
+             data.importo is number && data.importo >= 0 && data.importo <= 10000000 &&
+             data.ricorrente is bool &&
+             data.data is string && data.data.size() >= 1 && data.data.size() <= 20 &&
+             data.giorniScadenza is int && data.giorniScadenza in [0, 30, 60] &&
+             data.numeroRate is int && data.numeroRate >= 1 && data.numeroRate <= 60 &&
+             data.pagata is bool &&
+             (!('rate' in data) || (data.rate is list && data.rate.size() <= 60)) &&
+             optStr(data, 'note', 500) &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/transactions/{txId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(txId);
+
+      allow create: if isOwner(userId) && isValidId(txId) &&
+                       incoming().keys().hasAll(['userId', 'entryKind', 'titolo', 'importo', 'ricorrente', 'data', 'giorniScadenza', 'numeroRate', 'pagata', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'entryKind', 'titolo', 'categoria', 'importo', 'ricorrente',
+                         'data', 'giorniScadenza', 'numeroRate', 'pagata', 'rate', 'note',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTransaction(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(txId) &&
+                       isValidTransaction(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'entryKind', 'titolo', 'categoria', 'importo', 'ricorrente',
+                         'data', 'giorniScadenza', 'numeroRate', 'pagata', 'rate', 'note',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(txId);
+    }
+
+    // 6. Calendar Events
+    function isValidEvent(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.titolo is string && data.titolo.size() >= 1 && data.titolo.size() <= 100 &&
+             optStr(data, 'descrizione', 500) &&
+             data.data is string && data.data.size() >= 1 && data.data.size() <= 20 &&
+             optStr(data, 'dataFine', 20) &&
+             optStr(data, 'ora', 10) &&
+             data.tipo in ['appuntamento', 'ricorrenza', 'compleanno', 'scadenza'] &&
+             data.ricorrenteAnnuale is bool &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/events/{eventId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(eventId);
+
+      allow create: if isOwner(userId) && isValidId(eventId) &&
+                       incoming().keys().hasAll(['userId', 'titolo', 'data', 'tipo', 'ricorrenteAnnuale', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'titolo', 'descrizione', 'data', 'dataFine', 'ora',
+                         'tipo', 'ricorrenteAnnuale', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidEvent(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(eventId) &&
+                       isValidEvent(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'titolo', 'descrizione', 'data', 'dataFine', 'ora',
+                         'tipo', 'ricorrenteAnnuale', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(eventId);
+    }
+
+    // 7. Flyers (Volantini)
+    function isValidFlyer(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 100 &&
+             optStr(data, 'insegna', 80) &&
+             data.url is string && data.url.size() >= 1 && data.url.size() <= 400 &&
+             optStr(data, 'categoria', 60) &&
+             optStr(data, 'dataVolantino', 20) &&
+             data.preferito is bool &&
+             data.offertaAttiva is bool &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/flyers/{flyerId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(flyerId);
+
+      allow create: if isOwner(userId) && isValidId(flyerId) &&
+                       incoming().keys().hasAll(['userId', 'nome', 'url', 'preferito', 'offertaAttiva', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'nome', 'insegna', 'url', 'categoria', 'dataVolantino',
+                         'preferito', 'offertaAttiva', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidFlyer(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(flyerId) &&
+                       isValidFlyer(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'nome', 'insegna', 'url', 'categoria', 'dataVolantino',
+                         'preferito', 'offertaAttiva', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(flyerId);
+    }
+
+    // 8. Product Offers (Best Price Comparator)
+    function isValidOffer(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.prodotto is string && data.prodotto.size() >= 1 && data.prodotto.size() <= 120 &&
+             data.insegna is string && data.insegna.size() >= 1 && data.insegna.size() <= 80 &&
+             data.prezzo is number && data.prezzo >= 0 && data.prezzo <= 100000 &&
+             data.qta is number && data.qta > 0 && data.qta <= 100000 &&
+             data.unita in ['kg', 'g', 'l', 'ml', 'pz'] &&
+             optStr(data, 'validoDal', 20) &&
+             optStr(data, 'validoAl', 20) &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/offers/{offerId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(offerId);
+
+      allow create: if isOwner(userId) && isValidId(offerId) &&
+                       incoming().keys().hasAll(['userId', 'prodotto', 'insegna', 'prezzo', 'qta', 'unita', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'prodotto', 'insegna', 'prezzo', 'qta', 'unita',
+                         'validoDal', 'validoAl', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidOffer(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(offerId) &&
+                       isValidOffer(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'prodotto', 'insegna', 'prezzo', 'qta', 'unita',
+                         'validoDal', 'validoAl', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(offerId);
+    }
+
+    // 9. Saved Recipes (Menu Personale)
+    function isValidRecipe(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.titolo is string && data.titolo.size() >= 1 && data.titolo.size() <= 120 &&
+             optStr(data, 'categoria', 60) &&
+             optStr(data, 'tempo', 40) &&
+             data.porzioni is int && data.porzioni >= 1 && data.porzioni <= 50 &&
+             (!('ingredienti' in data) || (data.ingredienti is list && data.ingredienti.size() <= 40 && (data.ingredienti.size() == 0 || data.ingredienti[0] is string))) &&
+             optStr(data, 'procedimento', 3000) &&
+             optStr(data, 'note', 500) &&
+             data.preferita is bool &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/recipes/{recipeId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(recipeId);
+
+      allow create: if isOwner(userId) && isValidId(recipeId) &&
+                       incoming().keys().hasAll(['userId', 'titolo', 'porzioni', 'preferita', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'titolo', 'categoria', 'tempo', 'porzioni',
+                         'ingredienti', 'procedimento', 'note', 'preferita',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidRecipe(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(recipeId) &&
+                       isValidRecipe(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'titolo', 'categoria', 'tempo', 'porzioni',
+                         'ingredienti', 'procedimento', 'note', 'preferita',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(recipeId);
+    }
+
+    // 10. Stores (Punti Vendita & Distribuzione)
+    function isValidStore(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 100 &&
+             optStr(data, 'insegna', 80) &&
+             optStr(data, 'indirizzo', 200) &&
+             optStr(data, 'categoria', 60) &&
+             data.lat is number && data.lat >= -90 && data.lat <= 90 &&
+             data.lng is number && data.lng >= -180 && data.lng <= 180 &&
+             data.preferito is bool &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/stores/{storeId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(storeId);
+
+      allow create: if isOwner(userId) && isValidId(storeId) &&
+                       incoming().keys().hasAll(['userId', 'nome', 'lat', 'lng', 'preferito', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'nome', 'insegna', 'indirizzo', 'categoria',
+                         'lat', 'lng', 'preferito', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidStore(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(storeId) &&
+                       isValidStore(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'nome', 'insegna', 'indirizzo', 'categoria',
+                         'lat', 'lng', 'preferito', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(storeId);
+    }
+
+    // 11. Voice Notes (Tool Note Vocali)
+    function isValidVoiceNote(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.titolo is string && data.titolo.size() >= 1 && data.titolo.size() <= 120 &&
+             isStr(data.corpo, 4000) &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/voice_notes/{noteId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(noteId);
+
+      allow create: if isOwner(userId) && isValidId(noteId) &&
+                       incoming().keys().hasAll(['userId', 'titolo', 'corpo', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'titolo', 'corpo', 'createdAt', 'updatedAt']) &&
+                       isValidVoiceNote(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(noteId) &&
+                       isValidVoiceNote(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['titolo', 'corpo', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(noteId);
+    }
+
+    // 12. Custom Institutions
+    function isValidInstitution(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 100 &&
+             optStr(data, 'categoria', 60) &&
+             data.url is string && data.url.size() >= 1 && data.url.size() <= 400 &&
+             optStr(data, 'telefono', 40) &&
+             optStr(data, 'note', 300) &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId}/institutions/{instId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(instId);
+
+      allow create: if isOwner(userId) && isValidId(instId) &&
+                       incoming().keys().hasAll(['userId', 'nome', 'url', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'nome', 'categoria', 'url', 'telefono', 'note', 'createdAt', 'updatedAt']) &&
+                       isValidInstitution(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(instId) &&
+                       isValidInstitution(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['nome', 'categoria', 'url', 'telefono', 'note', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(instId);
+    }
+  }
+}

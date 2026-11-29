@@ -1,0 +1,77 @@
+<resources>
+    <string name="app_name">Persona Organizer</string>
+    <string name="app_tagline">Dein Leben, organisiert</string>
+    <string name="developer_credit">Developer: Giovanni Burdi © 2026</string>
+
+    <string name="welcome_eyebrow">ATELIER-EDITION</string>
+    <string name="welcome_title">Dein Leben, organisiert</string>
+    <string name="welcome_subtitle">Visitenkarte, Kalender, Kontakte, Dokumentenfach, Budget, Prospekte, Rezepte und Werkzeuge sicher mit deinem Konto synchronisiert.</string>
+    <string name="sign_in_google">Mit Google anmelden</string>
+    <string name="signing_in">Anmeldung läuft…</string>
+    <string name="sign_out">Abmelden</string>
+    <string name="auth_error_generic">Anmeldung fehlgeschlagen. Bitte erneut versuchen.</string>
+
+    <string name="cd_open_menu">Menü öffnen</string>
+    <string name="cd_close_menu">Menü schließen</string>
+    <string name="cd_back">Zurück</string>
+    <string name="menu_main_modules">Hauptmodule</string>
+    <string name="menu_utilities_section">Dienste &amp; Werkzeuge</string>
+    <string name="menu_preferences_section">Studio &amp; Ton</string>
+    <string name="menu_language_section">Sprache</string>
+    <string name="menu_sound_effects">Dezente Soundeffekte</string>
+    <string name="menu_sound_effects_desc">Sanfte taktile Klänge bei Interaktionen</string>
+    <string name="menu_micro_animations">Edler Schimmer</string>
+    <string name="menu_micro_animations_desc">Champagnergold-Glanz &amp; Mikroanimationen</string>
+    <string name="menu_dark_atelier">Obsidian Dunkel-Design</string>
+    <string name="menu_dark_atelier_desc">Zwischen Obsidian &amp; Alabaster wechseln</string>
+
+    <string name="nav_home">Start &amp; Übersicht</string>
+    <string name="nav_rubrica">Kontakte</string>
+    <string name="nav_cassetto">Dokumentenfach</string>
+    <string name="nav_bilancio">Budget</string>
+    <string name="nav_volantini">Prospekte &amp; Angebote</string>
+    <string name="nav_ricette">Rezepte &amp; Menü</string>
+    <string name="nav_punti_vendita">Geschäfte in der Nähe</string>
+    <string name="nav_enti">Behörden</string>
+    <string name="nav_tool">Werkzeuge</string>
+    <string name="nav_manuale">Benutzerhandbuch</string>
+    <string name="nav_impostazioni">Einstellungen</string>
+    <string name="nav_webmaster">Webmaster Guardian</string>
+
+    <string name="lang_system">Systemstandard</string>
+    <string name="lang_en">English</string>
+    <string name="lang_it">Italiano</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_fr">Français</string>
+    <string name="lang_de">Deutsch</string>
+
+    <string name="sound_on">Soundeffekte an</string>
+    <string name="sound_off">Soundeffekte aus</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_add">Hinzufügen</string>
+    <string name="action_edit">Bearbeiten</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_favorite">Favorit</string>
+    <string name="action_unfavorite">Favorit entfernen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="confirm_delete">Löschen</string>
+    <string name="retry">Wiederholen</string>
+    <string name="loading_workspace">Organizer wird synchronisiert…</string>
+    <string name="search_hint">Suchen…</string>
+
+    <string name="home_contact_card">Persönliche Visitenkarte</string>
+    <string name="home_calendar">Kalender &amp; Termine</string>
+    <string name="home_deadlines">Anstehende Fristen</string>
+    <string name="home_saint">Tagesheiliger</string>
+    <string name="home_proverb">Spruch des Tages</string>
+    <string name="home_new_event">Neuer Termin</string>
+    <string name="home_share_vcard">vCard teilen</string>
+    <string name="home_no_deadlines">Keine Fristen in den nächsten 45 Tagen.</string>
+
+    <string name="accent_gold">Champagnergold</string>
+    <string name="accent_emerald">Smaragd</string>
+    <string name="accent_sapphire">Saphir</string>
+    <string name="accent_amethyst">Amethyst</string>
+    <string name="accent_rose">Rosenquarz</string>
+    <string name="accent_amber">Warmer Bernstein</string>
+</resources>

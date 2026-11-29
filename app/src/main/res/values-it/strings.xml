@@ -1,0 +1,82 @@
+<resources>
+    <string name="app_name">Persona Organizer</string>
+    <string name="app_tagline">La tua vita, organizzata</string>
+    <string name="developer_credit">Developer: Giovanni Burdi © 2026</string>
+
+    <!-- Auth & Welcome -->
+    <string name="welcome_eyebrow">EDIZIONE ATELIER</string>
+    <string name="welcome_title">La tua vita, organizzata</string>
+    <string name="welcome_subtitle">Contact Card, Calendario, Rubrica, Cassetto Documenti, Bilancio, Volantini, Ricette, Tool e Backup sincronizzati sul tuo account.</string>
+    <string name="sign_in_google">Accedi con Google</string>
+    <string name="signing_in">Accesso in corso…</string>
+    <string name="sign_out">Esci</string>
+    <string name="auth_error_generic">Impossibile accedere. Riprova.</string>
+
+    <!-- Navigation & Burger Menu -->
+    <string name="cd_open_menu">Apri menu</string>
+    <string name="cd_close_menu">Chiudi menu</string>
+    <string name="cd_back">Torna indietro</string>
+    <string name="menu_main_modules">Moduli Principali</string>
+    <string name="menu_utilities_section">Servizi e Utility</string>
+    <string name="menu_preferences_section">Studio e Suoni</string>
+    <string name="menu_language_section">Lingua</string>
+    <string name="menu_sound_effects">Effetti Sonori Discreti</string>
+    <string name="menu_sound_effects_desc">Delicati rintocchi tattili alle interazioni</string>
+    <string name="menu_micro_animations">Riflessi Preziosi</string>
+    <string name="menu_micro_animations_desc">Bagliore oro champagne e micro-animazioni</string>
+    <string name="menu_dark_atelier">Tema Ossidiana Scuro</string>
+    <string name="menu_dark_atelier_desc">Alterna tra Ossidiana e Alabastro</string>
+
+    <string name="nav_home">Home e Cruscotto</string>
+    <string name="nav_rubrica">Rubrica</string>
+    <string name="nav_cassetto">Cassetto Documenti</string>
+    <string name="nav_bilancio">Bilancio</string>
+    <string name="nav_volantini">Volantini e Offerte</string>
+    <string name="nav_ricette">Ricette e Menu</string>
+    <string name="nav_punti_vendita">Punti Vendita</string>
+    <string name="nav_enti">Siti Istituzionali</string>
+    <string name="nav_tool">Tool e Utility</string>
+    <string name="nav_manuale">Manuale d\'uso</string>
+    <string name="nav_impostazioni">Impostazioni</string>
+    <string name="nav_webmaster">Webmaster Guardian</string>
+
+    <string name="lang_system">Predefinita di sistema</string>
+    <string name="lang_en">English</string>
+    <string name="lang_it">Italiano</string>
+    <string name="lang_es">Español</string>
+    <string name="lang_fr">Français</string>
+    <string name="lang_de">Deutsch</string>
+
+    <!-- Common -->
+    <string name="sound_on">Effetti sonori attivi</string>
+    <string name="sound_off">Effetti sonori disattivati</string>
+    <string name="action_save">Salva</string>
+    <string name="action_add">Aggiungi</string>
+    <string name="action_edit">Modifica</string>
+    <string name="action_delete">Elimina</string>
+    <string name="action_favorite">Preferito</string>
+    <string name="action_unfavorite">Rimuovi preferito</string>
+    <string name="cancel">Annulla</string>
+    <string name="confirm_delete">Elimina</string>
+    <string name="retry">Riprova</string>
+    <string name="loading_workspace">Sincronizzazione organizer…</string>
+    <string name="search_hint">Cerca…</string>
+
+    <!-- Home -->
+    <string name="home_contact_card">Contact Card Personale</string>
+    <string name="home_calendar">Calendario e Agenda</string>
+    <string name="home_deadlines">Scadenze in arrivo</string>
+    <string name="home_saint">Santo del giorno</string>
+    <string name="home_proverb">Proverbio del giorno</string>
+    <string name="home_new_event">Nuovo Evento</string>
+    <string name="home_share_vcard">Condividi vCard</string>
+    <string name="home_no_deadlines">Nessuna scadenza nei prossimi 45 giorni.</string>
+
+    <!-- Accent Names -->
+    <string name="accent_gold">Oro Champagne</string>
+    <string name="accent_emerald">Smeraldo</string>
+    <string name="accent_sapphire">Zaffiro</string>
+    <string name="accent_amethyst">Ametista</string>
+    <string name="accent_rose">Quarzo Rosa</string>
+    <string name="accent_amber">Ambra Calda</string>
+</resources>

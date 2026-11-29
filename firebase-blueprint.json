@@ -1,0 +1,291 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal contact card, privacy toggles, silos list, and app URL preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID matching Firebase Auth UID." },
+        "nome": { "type": "string", "description": "First name (up to 60 chars)." },
+        "cognome": { "type": "string", "description": "Last name (up to 60 chars)." },
+        "telefono": { "type": "string", "description": "Primary phone (up to 40 chars)." },
+        "telefono2": { "type": "string", "description": "Secondary phone (up to 40 chars)." },
+        "email": { "type": "string", "description": "Primary email (up to 120 chars)." },
+        "email2": { "type": "string", "description": "Secondary email (up to 120 chars)." },
+        "indirizzo": { "type": "string", "description": "Street address (up to 200 chars)." },
+        "citta": { "type": "string", "description": "City (up to 80 chars)." },
+        "regione": { "type": "string", "description": "Italian region (up to 60 chars)." },
+        "cap": { "type": "string", "description": "Postal code (up to 20 chars)." },
+        "cartaIdentita": { "type": "string", "description": "ID card number (up to 40 chars)." },
+        "codiceFiscale": { "type": "string", "description": "Italian fiscal code (up to 24 chars)." },
+        "showCiOnCard": { "type": "boolean", "description": "Show masked/unmasked ID card on contact card." },
+        "showCfOnCard": { "type": "boolean", "description": "Show fiscal code on contact card." },
+        "sitoWeb": { "type": "string", "description": "Personal website URL (up to 240 chars)." },
+        "sitoDescrizione": { "type": "string", "description": "Website preview description (up to 240 chars)." },
+        "photoUri": { "type": "string", "description": "Local URI or avatar reference (up to 500 chars)." },
+        "socialLinks": { "type": "array", "description": "Bounded list of up to 10 social link maps." },
+        "rapidLinks": { "type": "array", "description": "Bounded list of up to 12 rapid link maps." },
+        "silos": { "type": "array", "description": "Bounded list of up to 20 contact silos names." },
+        "volantiniHomeUrl": { "type": "string", "description": "Default flyers web portal URL." },
+        "proverbiUrl": { "type": "string", "description": "Default proverbs source URL." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp." }
+      },
+      "required": ["userId", "nome", "cognome", "showCiOnCard", "showCfOnCard", "silos", "createdAt", "updatedAt"]
+    },
+    "RubricaContact": {
+      "title": "RubricaContact",
+      "description": "Contact entry in Rubrica or In Transito staging list.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nome": { "type": "string" },
+        "cognome": { "type": "string" },
+        "tipo": { "type": "string", "enum": ["person", "company", "utility", "entity"] },
+        "telefono": { "type": "string" },
+        "telefono2": { "type": "string" },
+        "email": { "type": "string" },
+        "indirizzo": { "type": "string" },
+        "silos": { "type": "string" },
+        "inTransito": { "type": "boolean" },
+        "daCompletare": { "type": "boolean" },
+        "dataNascita": { "type": "string" },
+        "sesso": { "type": "string", "enum": ["", "M", "F"] },
+        "luogoNascita": { "type": "string" },
+        "codiceFiscale": { "type": "string" },
+        "note": { "type": "string" },
+        "altriCampi": { "type": "string" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "nome", "tipo", "inTransito", "daCompletare", "favorite", "createdAt", "updatedAt"]
+    },
+    "DocumentContainer": {
+      "title": "DocumentContainer",
+      "description": "Logical folder/container inside Cassetto.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nome": { "type": "string" },
+        "descrizione": { "type": "string" },
+        "accentKey": { "type": "string", "enum": ["gold", "emerald", "sapphire", "amethyst", "rose", "amber"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "nome", "accentKey", "createdAt", "updatedAt"]
+    },
+    "ArchiveDocument": {
+      "title": "ArchiveDocument",
+      "description": "Metadata and device URI for a document archived in Cassetto.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "titolo": { "type": "string" },
+        "descrizione": { "type": "string" },
+        "codicePertinenza": { "type": "string" },
+        "contenitoreId": { "type": "string" },
+        "contenitoreNome": { "type": "string" },
+        "fileName": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "localUri": { "type": "string" },
+        "scadenza": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "titolo", "createdAt", "updatedAt"]
+    },
+    "BudgetTransaction": {
+      "title": "BudgetTransaction",
+      "description": "Income or expense/bill entry with optional installment schedule.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "entryKind": { "type": "string", "enum": ["entrata", "uscita"] },
+        "titolo": { "type": "string" },
+        "categoria": { "type": "string" },
+        "importo": { "type": "number" },
+        "ricorrente": { "type": "boolean" },
+        "data": { "type": "string" },
+        "giorniScadenza": { "type": "integer" },
+        "numeroRate": { "type": "integer" },
+        "pagata": { "type": "boolean" },
+        "rate": { "type": "array" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "entryKind", "titolo", "importo", "ricorrente", "data", "giorniScadenza", "numeroRate", "pagata", "createdAt", "updatedAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Manual appointment or custom recurrence on the calendar.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "titolo": { "type": "string" },
+        "descrizione": { "type": "string" },
+        "data": { "type": "string" },
+        "dataFine": { "type": "string" },
+        "ora": { "type": "string" },
+        "tipo": { "type": "string", "enum": ["appuntamento", "ricorrenza", "compleanno", "scadenza"] },
+        "ricorrenteAnnuale": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "titolo", "data", "tipo", "ricorrenteAnnuale", "createdAt", "updatedAt"]
+    },
+    "VolantinoItem": {
+      "title": "VolantinoItem",
+      "description": "Store flyer link and favorite/active offer status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nome": { "type": "string" },
+        "insegna": { "type": "string" },
+        "url": { "type": "string" },
+        "categoria": { "type": "string" },
+        "dataVolantino": { "type": "string" },
+        "preferito": { "type": "boolean" },
+        "offertaAttiva": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "nome", "url", "preferito", "offertaAttiva", "createdAt", "updatedAt"]
+    },
+    "ProductOffer": {
+      "title": "ProductOffer",
+      "description": "Trackable product price offer for normalized €/kg or €/L comparison.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "prodotto": { "type": "string" },
+        "insegna": { "type": "string" },
+        "prezzo": { "type": "number" },
+        "qta": { "type": "number" },
+        "unita": { "type": "string", "enum": ["kg", "g", "l", "ml", "pz"] },
+        "validoDal": { "type": "string" },
+        "validoAl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "prodotto", "insegna", "prezzo", "qta", "unita", "createdAt", "updatedAt"]
+    },
+    "SavedRecipe": {
+      "title": "SavedRecipe",
+      "description": "Personal menu recipe saved by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "titolo": { "type": "string" },
+        "categoria": { "type": "string" },
+        "tempo": { "type": "string" },
+        "porzioni": { "type": "integer" },
+        "ingredienti": { "type": "array" },
+        "procedimento": { "type": "string" },
+        "note": { "type": "string" },
+        "preferita": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "titolo", "porzioni", "preferita", "createdAt", "updatedAt"]
+    },
+    "StoreLocation": {
+      "title": "StoreLocation",
+      "description": "Saved store or distribution point for 10 km nearby search and maps.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nome": { "type": "string" },
+        "insegna": { "type": "string" },
+        "indirizzo": { "type": "string" },
+        "categoria": { "type": "string" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "preferito": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "nome", "lat", "lng", "preferito", "createdAt", "updatedAt"]
+    },
+    "VoiceNote": {
+      "title": "VoiceNote",
+      "description": "Dictated or typed note inside Tool -> Note Vocali.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "titolo": { "type": "string" },
+        "corpo": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "titolo", "corpo", "createdAt", "updatedAt"]
+    },
+    "InstitutionLink": {
+      "title": "InstitutionLink",
+      "description": "Custom institutional portal link added by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nome": { "type": "string" },
+        "categoria": { "type": "string" },
+        "url": { "type": "string" },
+        "telefono": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "nome", "url", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User personal Contact Card profile and settings."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/RubricaContact" },
+      "description": "User contacts and staging imports."
+    },
+    "/users/{userId}/containers/{containerId}": {
+      "schema": { "$ref": "#/entities/DocumentContainer" },
+      "description": "Document folders inside Cassetto."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/ArchiveDocument" },
+      "description": "Archived document metadata."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/BudgetTransaction" },
+      "description": "Budget incomes, bills, and installment entries."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Calendar appointments and custom recurrences."
+    },
+    "/users/{userId}/flyers/{flyerId}": {
+      "schema": { "$ref": "#/entities/VolantinoItem" },
+      "description": "Store flyers and favorites."
+    },
+    "/users/{userId}/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/ProductOffer" },
+      "description": "Product offers for best-price comparison."
+    },
+    "/users/{userId}/recipes/{recipeId}": {
+      "schema": { "$ref": "#/entities/SavedRecipe" },
+      "description": "Personal menu recipes."
+    },
+    "/users/{userId}/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/StoreLocation" },
+      "description": "User favorite and local store points."
+    },
+    "/users/{userId}/voice_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/VoiceNote" },
+      "description": "Voice-dictated and saved notes."
+    },
+    "/users/{userId}/institutions/{instId}": {
+      "schema": { "$ref": "#/entities/InstitutionLink" },
+      "description": "Custom institutional portal links."
+    }
+  }
+}
