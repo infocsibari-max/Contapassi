@@ -1,0 +1,16 @@
+{
+  "note": "Dati di prova per la tabella pivot esterna del pannello Webmaster. Nessun dato personale reale: tutte le righe sono demo e vengono rimosse con 'Estrai demo'. Schema atteso: rows[].type = user | watch | session",
+  "version": "1.0.0",
+  "rows": [
+    { "type": "user", "demo": true },
+    { "type": "user", "demo": true },
+    { "type": "watch", "demo": true },
+    { "type": "watch", "demo": true },
+    { "type": "watch", "demo": true },
+    { "type": "session", "date": "2026-11-23", "steps": 8120, "distM": 6010, "kcal": 296, "floors": 4, "durS": 4620, "aerMin": 24, "vehM": 0, "hrAvg": 102, "hrMax": 118, "hrN": 210 },
+    { "type": "session", "date": "2026-11-24", "steps": 5480, "distM": 4060, "kcal": 198, "floors": 2, "durS": 3240, "aerMin": 11, "vehM": 0, "hrAvg": 96, "hrMax": 110, "hrN": 150 },
+    { "type": "session", "date": "2026-11-26", "steps": 10230, "distM": 7440, "kcal": 372, "floors": 6, "durS": 5640, "aerMin": 33, "vehM": 0, "hrAvg": 108, "hrMax": 124, "hrN": 260 },
+    { "type": "session", "date": "2026-11-28", "steps": 7460, "distM": 5520, "kcal": 271, "floors": 3, "durS": 4380, "aerMin": 19, "vehM": 820, "hrAvg": 100, "hrMax": 115, "hrN": 200 },
+    { "type": "session", "date": "2026-11-30", "steps": 9110, "distM": 6730, "kcal": 331, "floors": 5, "durS": 5220, "aerMin": 28, "vehM": 0, "hrAvg": 105, "hrMax": 121, "hrN": 235 }
+  ]
+}
